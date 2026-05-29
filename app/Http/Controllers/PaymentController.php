@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Payment;
 use Illuminate\Http\Request;
 
 class PaymentController extends Controller
@@ -19,7 +20,9 @@ class PaymentController extends Controller
      */
     public function create()
     {
-        //
+        return view(
+        'admin.payments.create'
+        );
     }
 
     /**
@@ -27,7 +30,27 @@ class PaymentController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+        'booking_id' => 'required',
+        'metode' => 'required',
+        'bukti_transfer' => 'required|image'
+        ]);
+
+        $path = $request
+            ->file('bukti_transfer')
+            ->store('payments', 'public');
+
+        Payment::create([
+            'booking_id' => $request->booking_id,
+            'metode' => $request->metode,
+            'bukti_transfer' => $path,
+            'status' => 'pending'
+        ]);
+
+        return back()->with(
+            'success',
+            'Bukti pembayaran berhasil diupload'
+        );
     }
 
     /**
