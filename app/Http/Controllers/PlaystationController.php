@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Playstation;
 
 class PlaystationController extends Controller
 {
@@ -11,7 +12,12 @@ class PlaystationController extends Controller
      */
     public function index()
     {
-        //
+        $playstations = Playstation::all();
+
+        return view(
+            'owner.playstations.index',
+            compact('playstations')
+        );
     }
 
     /**
@@ -19,7 +25,7 @@ class PlaystationController extends Controller
      */
     public function create()
     {
-        //
+        return view('owner.playstations.create');
     }
 
     /**
@@ -27,7 +33,21 @@ class PlaystationController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'nomor_ps' => 'required',
+            'tipe_ps' => 'required',
+            'harga_per_jam' => 'required|numeric'
+        ]);
+
+        Playstation::create([
+            'rental_id' => 1,
+            'nomor_ps' => $request->nomor_ps,
+            'tipe_ps' => $request->tipe_ps,
+            'harga_per_jam' => $request->harga_per_jam,
+            'status' => 'tersedia'
+        ]);
+
+        return redirect('/owner/playstations');
     }
 
     /**
@@ -43,22 +63,37 @@ class PlaystationController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $playstation = Playstation::findOrFail($id);
+
+        return view(
+            'owner.playstations.edit',
+            compact('playstation')
+        );
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, $id)
     {
-        //
+        $playstation = Playstation::findOrFail($id);
+
+        $playstation->update([
+            'nomor_ps' => $request->nomor_ps,
+            'tipe_ps' => $request->tipe_ps,
+            'harga_per_jam' => $request->harga_per_jam
+        ]);
+
+        return redirect()->route('playstations.index');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy($id)
     {
-        //
+        Playstation::destroy($id);
+
+        return back();
     }
 }
